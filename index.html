@@ -1,801 +1,1027 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Horror Wichteln</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#120814">
-    <style>
-        :root {
-            --bg-dark: #120814;
-            --bg-card: #1f1124;
-            --blood-red: #8b0000;
-            --accent-gold: #d4af37;
-            --text-light: #f5f0f6;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Horror Wichteln</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0612">
+<style>
+:root{
+  --bg:#0b0612;
+  --panel:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.12);
+  --text:#f6f1f8;
+  --muted:#a79bb3;
+  --accent:#ff2d55;
+  --accent2:#ffc857;
+  --gold-hi:#fff1b0;
+  --gold-lo:#8a5a00;
+}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:auto;user-select:auto}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(100% 60% at 50% 0%,rgba(255,45,85,.25) 0%,transparent 60%),
+    radial-gradient(120% 80% at 50% 30%,#2a0f2e 0%,var(--bg) 70%);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex;flex-direction:column;
+  height:100vh;height:100dvh;overflow:hidden;
+}
+.hidden{display:none!important}
 
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+/* ---------- Header / Schild ---------- */
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+}
+.brand{min-width:0}
+.sign{
+  font-family:"Arial Black",Impact,"Segoe UI",sans-serif;font-weight:900;
+  font-size:1.15rem;letter-spacing:2px;line-height:1;
+  background:linear-gradient(180deg,var(--gold-hi),var(--accent2) 45%,#d97706 55%,var(--gold-hi));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 6px rgba(255,200,87,.55)) drop-shadow(0 2px 0 #5a1a2e);
+  white-space:nowrap;
+}
+.brand small{display:block;color:var(--muted);font-size:.68rem;font-weight:400;margin-top:4px;letter-spacing:.3px}
+.header-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.pill{
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  border:1px solid rgba(255,200,87,.35);color:var(--text);
+  border-radius:999px;padding:6px 12px;font-size:.85rem;cursor:pointer;
+  backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+}
+.pill:active{transform:scale(.95)}
+#timerDisplay{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--accent2);border-color:rgba(255,200,87,.6);cursor:default;text-shadow:0 0 8px rgba(255,200,87,.6)}
 
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-            background-image: radial-gradient(circle at center, #2b1235 0%, var(--bg-dark) 100%);
-        }
+/* ---------- Hauptbereich ---------- */
+main{
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:8px 16px;
+}
 
-        header {
-            width: 100%;
-            padding: 10px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-            flex-shrink: 0;
-        }
+/* Spielautomat-Gehäuse */
+.machine{
+  width:100%;max-width:400px;position:relative;
+  padding:26px 22px 20px;border-radius:30px;
+  background:
+    linear-gradient(180deg,#3a2247 0%,#1a0c24 40%,#0f0617 100%);
+  border:3px solid transparent;
+  background-clip:padding-box;
+  box-shadow:
+    0 0 0 3px #8a5a00,
+    0 0 0 5px var(--accent2),
+    0 0 0 7px #5a3600,
+    0 24px 60px rgba(0,0,0,.75),
+    0 0 40px rgba(255,45,85,.25),
+    inset 0 2px 0 rgba(255,255,255,.12);
+}
+/* Glühbirnen-Rahmen */
+.machine::before{
+  content:"";position:absolute;inset:-12px;border-radius:38px;pointer-events:none;
+  border:7px dotted var(--accent2);opacity:.9;
+  animation:bulbs 1.2s steps(2,end) infinite;
+  filter:drop-shadow(0 0 4px rgba(255,200,87,.9));
+  z-index:0;
+}
+@keyframes bulbs{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
+.machine > *{position:relative;z-index:1}
 
-        h1 {
-            margin: 0;
-            font-size: 1rem;
-            color: var(--accent-gold);
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 10px rgba(139, 0, 0, 0.6);
-            line-height: 1.2;
-        }
+/* Top-Schild im Gehäuse */
+.marquee{
+  text-align:center;margin:-6px auto 16px;padding:8px 12px;border-radius:16px;
+  background:linear-gradient(180deg,#5a1a2e,#2a0a18);
+  border:2px solid var(--gold-lo);
+  box-shadow:inset 0 0 14px rgba(255,45,85,.45),0 4px 14px rgba(0,0,0,.6);
+  font-family:"Arial Black",Impact,sans-serif;font-size:.78rem;letter-spacing:3px;
+  color:var(--gold-hi);text-shadow:0 0 8px rgba(255,200,87,.9),0 0 2px #fff;
+}
+.spin-timer{
+  position:absolute;top:-22px;left:50%;transform:translateX(-50%);z-index:3;
+  background:var(--accent);color:#fff;font-weight:700;font-size:1.35rem;
+  padding:6px 20px;border-radius:999px;white-space:nowrap;
+  font-family:ui-monospace,Menlo,monospace;box-shadow:0 6px 18px rgba(255,45,85,.6);
+  border:1px solid rgba(255,255,255,.4);
+}
 
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+/* Walzen */
+.reels{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  padding:12px;border-radius:20px;
+  background:linear-gradient(180deg,#0a0412,#150a1e);
+  border:2px solid var(--gold-lo);
+  box-shadow:inset 0 10px 24px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,200,87,.15);
+}
+.reel{display:flex;flex-direction:column;gap:6px;min-width:0}
+.reel-label{font-size:.58rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--accent2);text-align:center;font-weight:700;text-shadow:0 0 6px rgba(255,200,87,.45)}
+.reel-window{
+  height:118px;border-radius:12px;
+  background:
+    linear-gradient(180deg,#1d0f2a 0%,#0a0412 50%,#1d0f2a 100%);
+  border:2px solid #3b2a14;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.04);
+  transition:border-color .2s,box-shadow .2s;
+}
+.reel-window::before,.reel-window::after{
+  content:"";position:absolute;left:0;right:0;height:34px;z-index:2;pointer-events:none;
+}
+.reel-window::before{top:0;background:linear-gradient(#0a0412,rgba(10,4,18,0))}
+.reel-window::after{bottom:0;background:linear-gradient(rgba(10,4,18,0),#0a0412)}
+.reel-window.win{
+  border-color:var(--accent2);
+  box-shadow:0 0 22px rgba(255,200,87,.5),inset 0 0 18px rgba(0,0,0,.9);
+  animation:winblink .5s steps(2,end) 6;
+}
+@keyframes winblink{0%{border-color:var(--accent2)}50%{border-color:#ff2d55}100%{border-color:var(--accent2)}}
 
-        .timer-display {
-            background: rgba(139, 0, 0, 0.4);
-            border: 1px solid var(--accent-gold);
-            color: var(--accent-gold);
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            font-family: monospace;
-        }
+/* Hintergründe je Symbol (gesetzt über data-theme) */
+.reel-window[data-theme="idle"]{background:radial-gradient(circle at 50% 40%,#4a0a1c,#12040a 70%)}
+.reel-window[data-theme="gift"]{
+  background:
+    radial-gradient(circle at 50% 35%,#6a1028,#1d0510 72%);
+}
+.reel-window[data-theme="gift"]::after{background:linear-gradient(rgba(10,4,18,0),#1d0510)}
+.reel-window[data-theme="cycle"]{
+  background:
+    radial-gradient(circle at 50% 45%,#0f5a44,#04191c 72%);
+}
+.reel-window[data-theme="crown"]{
+  background:
+    radial-gradient(circle at 50% 30%,#8a5e00,#2a1a02 62%),
+    repeating-linear-gradient(45deg,rgba(255,200,87,.05) 0 6px,transparent 6px 12px);
+}
+.reel-window[data-theme="krampus"]{
+  background:
+    radial-gradient(circle at 50% 30%,#a3122f,#1a0005 70%),
+    linear-gradient(0deg,rgba(255,90,20,.35),transparent 45%);
+}
+.reel-window[data-theme="moon"]{
+  background:
+    radial-gradient(circle at 70% 25%,#3a4a9a 0,transparent 30%),
+    linear-gradient(180deg,#0b1038,#1b1f5c 60%,#05071c);
+}
+.reel-window[data-theme="arrowL"],.reel-window[data-theme="arrowR"]{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,200,87,.07) 0 10px,transparent 10px 22px),
+    linear-gradient(90deg,#0b3340,#06202a);
+}
+.reel-window[data-theme="blank"]{background:#0a0412}
+.reel-window[data-theme="n1"],.reel-window[data-theme="n2"],.reel-window[data-theme="n3"]{
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 5px),
+    radial-gradient(circle at 50% 40%,#5a5a66,#14141c 75%);
+}
+/* Glühen je Symbol */
+.reel-window[data-theme="gift"] .reel-symbol svg{filter:drop-shadow(0 0 10px rgba(255,45,85,.7))}
+.reel-window[data-theme="krampus"] .reel-symbol svg{filter:drop-shadow(0 0 12px rgba(255,45,85,.9))}
+.reel-window[data-theme="moon"] .reel-symbol svg{filter:drop-shadow(0 0 10px rgba(150,170,255,.8))}
+.reel-window[data-theme="crown"] .reel-symbol svg,
+.reel-window[data-theme="n1"] .reel-symbol svg,
+.reel-window[data-theme="n2"] .reel-symbol svg,
+.reel-window[data-theme="n3"] .reel-symbol svg{filter:drop-shadow(0 0 10px rgba(255,200,87,.8))}
+.reel-window[data-theme="cycle"] .reel-symbol svg{filter:drop-shadow(0 0 10px rgba(80,255,190,.6))}
 
-        .sound-btn {
-            background: var(--bg-card);
-            border: 1px solid var(--accent-gold);
-            color: var(--accent-gold);
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
+.reel-symbol{display:flex;align-items:center;justify-content:center;width:84px;height:84px;transition:filter .08s}
+.reel-symbol svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.reel-symbol.spinning{filter:blur(2px)}
+.reel-symbol.land{animation:land .35s ease-out}
+@keyframes land{
+  0%{transform:translateY(-22px);opacity:.2}
+  60%{transform:translateY(4px);opacity:1}
+  100%{transform:none}
+}
+.reel-text{font-size:.7rem;text-align:center;line-height:1.2;min-height:1.2em;color:var(--gold-hi);font-weight:600;text-shadow:0 0 6px rgba(255,200,87,.35)}
 
-        .sound-btn:active {
-            transform: scale(0.95);
-        }
+/* Hebel seitlich */
+.lever{
+  position:absolute;right:-22px;top:92px;width:22px;height:140px;z-index:0;
+  transform-origin:50% 100%;cursor:default;
+}
+.lever-base{position:absolute;left:-6px;bottom:-10px;width:34px;height:20px;border-radius:6px;background:linear-gradient(#c0c0c0,#5a5a5a);border:1px solid #222;box-shadow:0 4px 8px rgba(0,0,0,.6)}
+.lever-rod{position:absolute;left:5px;bottom:8px;width:8px;height:110px;border-radius:4px;background:linear-gradient(90deg,#888,#eee,#777);box-shadow:0 2px 4px rgba(0,0,0,.6);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+/* Kugel sitzt im Hebel und wird mit ihm bewegt */
+.lever-ball{position:absolute;left:-8px;top:-12px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fa3,#ff2d55 40%,#7a0a22 85%);box-shadow:0 4px 10px rgba(255,45,85,.6),inset 0 -3px 6px rgba(0,0,0,.4)}
+.lever.pulled .lever-rod{transform:rotate(38deg)}
+.lever:not(.pulled) .lever-rod{transform:rotate(0)}
+@media (min-width:520px){
+  .lever{right:-30px}
+}
 
-        main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 15px;
-            overflow: hidden;
-        }
+/* Ergebnisanzeige */
+.result{
+  width:100%;max-width:400px;min-height:112px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  border:2px solid var(--gold-lo);border-radius:22px;
+  padding:14px 16px;text-align:center;
+  display:flex;flex-direction:column;justify-content:center;gap:6px;
+  backdrop-filter:blur(10px);box-shadow:inset 0 0 20px rgba(0,0,0,.5);
+}
+.result-title{font-family:"Arial Black",Impact,sans-serif;font-size:1.05rem;font-weight:900;letter-spacing:.5px;color:var(--accent2);text-shadow:0 0 10px rgba(255,200,87,.5)}
+.result-desc{font-size:.9rem;color:#d6cde0;line-height:1.35}
+.result.danger{border-color:var(--accent);box-shadow:inset 0 0 24px rgba(255,45,85,.35),0 0 20px rgba(255,45,85,.35)}
+.result.danger .result-title{color:var(--accent);text-shadow:0 0 12px rgba(255,45,85,.8)}
 
-        /* Slot-Machine / Card Container */
-        .slot-container {
-            width: 100%;
-            max-width: 340px;
-            height: 240px;
-            background: var(--bg-card);
-            border: 3px solid var(--accent-gold);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(139, 0, 0, 0.4);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 15px;
-            flex-shrink: 0;
-        }
+/* Steuerung */
+.controls{
+  width:100%;max-width:400px;margin:0 auto;padding:0 16px 16px;
+  padding-bottom:max(16px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:10px;
+}
+.btn{
+  width:100%;border:none;border-radius:18px;padding:16px;
+  font-family:"Arial Black",Impact,sans-serif;font-size:1rem;letter-spacing:1.5px;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 50% 20%,#ff6b85,var(--accent) 45%,#8b0000 100%);
+  border:2px solid var(--gold-lo);
+  box-shadow:0 8px 0 #5a0a1c,0 14px 26px rgba(255,45,85,.45),inset 0 2px 0 rgba(255,255,255,.35);
+  text-shadow:0 2px 0 #5a0a1c;
+  transition:transform .08s,box-shadow .08s,opacity .2s;
+}
+.btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 3px 0 #5a0a1c,0 6px 12px rgba(255,45,85,.4)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:0 4px 0 #3a0612}
+.btn-ghost{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+  border:1px solid rgba(255,200,87,.4);box-shadow:none;text-shadow:none;
+  font-family:inherit;color:var(--text);font-weight:600;font-size:.9rem;letter-spacing:0;padding:13px;
+}
+.btn-ghost:active:not(:disabled){transform:scale(.97)}
 
-        .spin-timer-display {
-            position: absolute;
-            top: 10px;
-            background: rgba(139, 0, 0, 0.7);
-            border: 1px solid var(--accent-gold);
-            color: var(--accent-gold);
-            padding: 3px 10px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            font-family: monospace;
-            letter-spacing: 1px;
-            z-index: 10;
-        }
-
-        .card-symbol {
-            font-size: 3.5rem;
-            margin-bottom: 10px;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
-        }
-
-        .card-title {
-            font-size: 1.3rem;
-            font-weight: bold;
-            color: var(--accent-gold);
-            margin-bottom: 8px;
-        }
-
-        .card-desc {
-            font-size: 0.9rem;
-            color: #ccc;
-            line-height: 1.3;
-        }
-
-        /* Back of card / Setup design */
-        .card-back {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #2a0808, var(--blood-red));
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            transition: opacity 0.3s ease;
-            z-index: 5;
-            padding: 12px 15px;
-            overflow-y: auto;
-        }
-
-        .card-back.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .setup-container {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .setup-section {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(18, 8, 20, 0.4);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 8px;
-            padding: 6px 10px;
-            margin-bottom: 6px;
-        }
-
-        .timer-input-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-        }
-
-        .timer-input-container label {
-            font-size: 0.8rem;
-            color: var(--accent-gold);
-            font-weight: bold;
-        }
-
-        .timer-input-container input {
-            width: 65px;
-            padding: 4px;
-            font-size: 1rem;
-            text-align: center;
-            background: var(--bg-dark);
-            color: var(--text-light);
-            border: 2px solid var(--accent-gold);
-            border-radius: 6px;
-            outline: none;
-            user-select: auto;
-            -webkit-user-select: auto;
-        }
-
-        .cards-selection-box {
-            width: 100%;
-            background: rgba(18, 8, 20, 0.85);
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 8px;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            height: 110px;
-            overflow-y: auto;
-            text-align: left;
-        }
-
-        .cards-selection-box label {
-            font-size: 0.8rem;
-            color: #f5f0f6;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            padding: 3px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .cards-selection-box input[type="checkbox"] {
-            accent-color: var(--blood-red);
-            width: 16px;
-            height: 16px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        /* Controls Panel */
-        .controls {
-            width: 100%;
-            max-width: 340px;
-            padding: 15px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 20;
-            flex-shrink: 0;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.05rem;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.15s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-
-        .btn-start {
-            background: linear-gradient(135deg, var(--blood-red), #500);
-            color: white;
-            border: 2px solid var(--accent-gold);
-        }
-
-        .btn-start:active:not(:disabled) {
-            transform: scale(0.97);
-        }
-
-        .btn-start:disabled {
-            opacity: 0.5;
-            border-color: #555;
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background: var(--bg-card);
-            color: var(--accent-gold);
-            border: 1px solid var(--accent-gold);
-        }
-
-        .btn-secondary:active:not(:disabled) {
-            transform: scale(0.97);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-    </style>
+/* Einstellungen (Bottom Sheet) */
+.overlay{
+  position:fixed;inset:0;background:rgba(5,2,9,.75);backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;justify-content:center;z-index:50;
+}
+.sheet{
+  width:100%;max-width:480px;background:linear-gradient(180deg,#22102f,#120818);
+  border:2px solid var(--gold-lo);border-top-color:var(--accent2);
+  border-radius:26px 26px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));
+  max-height:85dvh;overflow-y:auto;
+  box-shadow:0 -10px 40px rgba(255,45,85,.25);
+}
+.sheet h2{margin:0 0 12px;font-family:"Arial Black",Impact,sans-serif;font-size:1rem;letter-spacing:1.5px;color:var(--accent2)}
+.field{display:flex;justify-content:space-between;align-items:center;font-size:.9rem}
+.field input{
+  width:76px;padding:8px;border-radius:10px;border:1px solid var(--gold-lo);
+  background:var(--bg);color:var(--text);text-align:center;font-size:1rem;
+}
+.group-title{font-size:.7rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent2);margin:16px 0 6px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);font-size:.82rem;cursor:pointer;
+}
+.chip input:checked + span{background:rgba(255,45,85,.25);border-color:var(--accent)}
+.ico{display:inline-block;width:22px;height:22px;flex-shrink:0}
+.ico svg{width:100%;height:100%;display:block}
+.sheet .btn{margin-top:18px}
+</style>
 </head>
 <body>
 
-    <header>
-        <h1>🎄 Horror Wichteln<br><span style="font-size: 0.7rem; font-weight: normal; color: #ccc;">by Don Pedro Guerrero</span> 💀</h1>
-        <div class="header-right">
-            <div id="timerDisplay" class="timer-display hidden">--:--</div>
-            <button id="soundBtn" type="button" class="sound-btn">🔊 Ton</button>
-        </div>
-    </header>
+<header>
+  <div class="brand">
+    <div class="sign">HORROR WICHTELN</div>
+    <small>by Don Pedro Guerrero</small>
+  </div>
+  <div class="header-right">
+    <div id="timerDisplay" class="pill hidden">--:--</div>
+    <button id="soundBtn" type="button" class="pill">🔊</button>
+    <button id="settingsBtn" type="button" class="pill" aria-label="Einstellungen">⚙️</button>
+  </div>
+</header>
 
-    <main>
-        <div class="slot-container" id="slotContainer">
-            <!-- Auswahl-Timer über der Karte während des Mischens -->
-            <div id="spinTimerDisplay" class="spin-timer-display hidden">⏱️ 10s</div>
+<main>
+  <div class="machine">
+    <div id="spinTimerDisplay" class="spin-timer hidden">⏱️ 10s</div>
+    <div class="marquee">★ GESCHENKE · GEFAHR · GLÜCK ★</div>
 
-            <!-- Kartenrückseite & Setup -->
-            <div class="card-back" id="cardBack">
-                <div id="backHeaderBox" style="display: flex; flex-direction: column; align-items: center; width: 100%; justify-content: center; height: 100%;">
-                    <div id="backIcon" style="font-size: 2.5rem; margin-bottom: 2px;">🎁</div>
-                    <div id="backTitle" style="font-size: 0.95rem; font-weight: bold; color: var(--accent-gold); letter-spacing: 1px;">BEREIT?</div>
-                </div>
-                
-                <!-- Setup-Container: Nur vor Spielstart sichtbar -->
-                <div id="setupContainer" class="setup-container hidden">
-                    <div class="setup-section">
-                        <div class="timer-input-container">
-                            <label for="timerMinutes">Spieldauer (Minuten):</label>
-                            <input type="number" id="timerMinutes" value="15" min="1" max="120">
-                        </div>
-                    </div>
-
-                    <div style="font-size: 0.75rem; color: var(--accent-gold); margin-bottom: 2px; font-weight: bold; align-self: flex-start;">Aktive Karten:</div>
-                    <div class="cards-selection-box" id="cardsSelectionBox">
-                        <label><input type="checkbox" value="0" checked> ⬅️🎁 Tausche mit Links</label>
-                        <label><input type="checkbox" value="1" checked> ➡️🎁 Tausche mit Rechts</label>
-                        <label><input type="checkbox" value="2" checked> ⬅️2️⃣ Tausch 2. Nachbar links</label>
-                        <label><input type="checkbox" value="3" checked> ➡️2️⃣ Tausch 2. Nachbar rechts</label>
-                        <label><input type="checkbox" value="4" checked> ⬅️3️⃣ Tausch 3. Nachbar links</label>
-                        <label><input type="checkbox" value="5" checked> ➡️3️⃣ Tausch 3. Nachbar rechts</label>
-                        <label><input type="checkbox" value="6" checked> 🔄⬅️ 1x nach Links</label>
-                        <label><input type="checkbox" value="7" checked> 🔄➡️ 1x nach Rechts</label>
-                        <label><input type="checkbox" value="8" checked> ⏩⬅️ 2x nach Links</label>
-                        <label><input type="checkbox" value="9" checked> ⏩➡️ 2x nach Rechts</label>
-                        <label><input type="checkbox" value="10" checked> 🚀⬅️ 3x nach Links</label>
-                        <label><input type="checkbox" value="11" checked> 🚀➡️ 3x nach Rechts</label>
-                        <label><input type="checkbox" value="12" checked> 👑 Freie Auswahl!</label>
-                        <label><input type="checkbox" value="13" checked> 😈 Fluch des Krampus</label>
-                        <label><input type="checkbox" value="14" checked> 🤫 Stille Nacht</label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dynamischer Inhalt (Vorderseite / Walze) -->
-            <div class="card-symbol" id="cardSymbol">🎃</div>
-            <div class="card-title" id="cardTitle">Horror Wichteln</div>
-            <div class="card-desc" id="cardDesc">Drücke Start, um das Schicksal herauszufordern.</div>
-        </div>
-    </main>
-
-    <div class="controls">
-        <button id="mainBtn" type="button" class="btn btn-start">Start</button>
-        <button id="backBtn" type="button" class="btn btn-secondary hidden">Letzte Karte anzeigen</button>
+    <div class="reels">
+      <div class="reel">
+        <div class="reel-label">Aktion</div>
+        <div class="reel-window" id="reelWindow0"><span class="reel-symbol"></span></div>
+        <div class="reel-text"></div>
+      </div>
+      <div class="reel">
+        <div class="reel-label">Richtung</div>
+        <div class="reel-window" id="reelWindow1"><span class="reel-symbol"></span></div>
+        <div class="reel-text"></div>
+      </div>
+      <div class="reel">
+        <div class="reel-label">Anzahl</div>
+        <div class="reel-window" id="reelWindow2"><span class="reel-symbol"></span></div>
+        <div class="reel-text"></div>
+      </div>
     </div>
 
-    <script>
-        const allCards = [
-            { symbol: "⬅️🎁", title: "Tausche mit Links", desc: "Tausche dein Geschenk mit der linken Person." },
-            { symbol: "➡️🎁", title: "Tausche mit Rechts", desc: "Tausche dein Geschenk mit der rechten Person." },
-            { symbol: "⬅️2️⃣", title: "Tausch 2. Nachbar links", desc: "Tausche mit dem übernächsten (2.) linken Nachbarn." },
-            { symbol: "➡️2️⃣", title: "Tausch 2. Nachbar rechts", desc: "Tausche mit dem übernächsten (2.) rechten Nachbarn." },
-            { symbol: "⬅️3️⃣", title: "Tausch 3. Nachbar links", desc: "Tausche mit dem über-übernächsten (3.) linken Nachbarn." },
-            { symbol: "➡️3️⃣", title: "Tausch 3. Nachbar rechts", desc: "Tausche mit dem über-übernächsten (3.) linken Nachbarn." },
-            { symbol: "🔄⬅️", title: "1x nach Links", desc: "Alle geben ihr Geschenk 1x nach links weiter." },
-            { symbol: "🔄➡️", title: "1x nach Rechts", desc: "Alle geben ihr Geschenk 1x nach rechts weiter." },
-            { symbol: "⏩⬅️", title: "2x nach Links", desc: "Alle geben ihr Geschenk 2x nach links weiter." },
-            { symbol: "⏩➡️", title: "2x nach Rechts", desc: "Alle geben ihr Geschenk 2x nach rechts weiter." },
-            { symbol: "🚀⬅️", title: "3x nach Links", desc: "Alle geben ihr Geschenk 3x nach links weiter." },
-            { symbol: "🚀➡️", title: "3x nach Rechts", desc: "Alle geben ihr Geschenk 3x nach rechts weiter." },
-            { symbol: "👑", title: "Freie Auswahl!", desc: "Such dir ein beliebiges Opfer am Tisch aus und tausche." },
-            { symbol: "😈", title: "Fluch des Krampus", desc: "Tausche dein Geschenk mit der Person, die dir am unheimlichsten erscheint!" },
-            { symbol: "🤫", title: "Stille Nacht", desc: "Niemand darf tauschen. Alle atmen erleichtert auf." }
-        ];
+    <div class="lever" id="lever" aria-hidden="true">
+      <div class="lever-rod"><div class="lever-ball"></div></div>
+      <div class="lever-base"></div>
+    </div>
+  </div>
 
-        let state = 'READY'; // READY, SPINNING, STOPPING, RESULT, EXPIRED, SHOWING_LAST
-        let soundEnabled = true;
-        let spinTimeout = null;
-        let stopTimeout = null;
-        let unlockTimeout = null;
-        let startTime = 0;
-        let currentCard = null;
-        let lastCard = null;
-        let recentCardsHistory = [];
-        let audioCtx = null;
+  <section class="result" id="resultBox">
+    <div class="result-title" id="resultTitle">Horror Wichteln</div>
+    <div class="result-desc" id="resultDesc">Drücke Start, um das Schicksal herauszufordern.</div>
+  </section>
+</main>
 
-        let timerInterval = null;
-        let timeLeftInSeconds = 0;
-        let gameStartedOnce = false;
+<div class="controls">
+  <button id="mainBtn" type="button" class="btn">Start</button>
+  <button id="backBtn" type="button" class="btn btn-ghost hidden">Letztes Ergebnis anzeigen</button>
+</div>
 
-        let spinTimerInterval = null;
-        let spinTimeLeft = 10;
+<!-- Einstellungen -->
+<div id="settingsOverlay" class="overlay hidden">
+  <div class="sheet">
+    <h2>EINSTELLUNGEN</h2>
+    <div class="field">
+      <label for="timerMinutes">Spieldauer (Minuten)</label>
+      <input type="number" id="timerMinutes" value="15" min="1" max="120">
+    </div>
+    <div id="chipGroups"></div>
+    <button id="settingsDone" type="button" class="btn">Fertig</button>
+  </div>
+</div>
 
-        let savedMinutes = 15;
-        let savedCardStates = new Array(allCards.length).fill(true);
+<script>
+  // ---------- Grafiken (inline SVG, keine externen Dateien) ----------
 
-        const mainBtn = document.getElementById('mainBtn');
-        const backBtn = document.getElementById('backBtn');
-        const soundBtn = document.getElementById('soundBtn');
-        const cardBack = document.getElementById('cardBack');
-        const backHeaderBox = document.getElementById('backHeaderBox');
-        const backIcon = document.getElementById('backIcon');
-        const backTitle = document.getElementById('backTitle');
-        const setupContainer = document.getElementById('setupContainer');
-        const cardSymbol = document.getElementById('cardSymbol');
-        const cardTitle = document.getElementById('cardTitle');
-        const cardDesc = document.getElementById('cardDesc');
-        const timerMinutesInput = document.getElementById('timerMinutes');
-        const timerDisplay = document.getElementById('timerDisplay');
-        const cardsSelectionBox = document.getElementById('cardsSelectionBox');
-        const spinTimerDisplay = document.getElementById('spinTimerDisplay');
+  const ICONS = {
+    gift: `<svg viewBox="0 0 64 64">
+      <rect x="10" y="26" width="44" height="30" rx="4" fill="#b8132e"/>
+      <rect x="8" y="18" width="48" height="11" rx="4" fill="#e63950"/>
+      <rect x="29" y="18" width="6" height="38" fill="#ffc857"/>
+      <path d="M32 18C24 4 14 8 20 18M32 18C40 4 50 8 44 18" fill="none" stroke="#ffc857" stroke-width="4" stroke-linecap="round"/>
+    </svg>`,
+    cycle: `<svg viewBox="0 0 64 64">
+      <g fill="none" stroke="#ffc857" stroke-width="6" stroke-linecap="round">
+        <path d="M12 30a20 20 0 0 1 36-10"/>
+        <path d="M52 34a20 20 0 0 1-36 10"/>
+      </g>
+      <path d="M50 8v18H32z" fill="#ffc857"/>
+      <path d="M14 56V38h18z" fill="#ffc857"/>
+    </svg>`,
+    crown: `<svg viewBox="0 0 64 64">
+      <path d="M8 46L4 16l16 14 12-20 12 20 16-14-4 30z" fill="#ffc857" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="8" y="46" width="48" height="9" rx="2" fill="#e0a800" stroke="#8a5a00" stroke-width="2"/>
+      <circle cx="32" cy="36" r="3.5" fill="#ff2d55"/>
+      <circle cx="16" cy="36" r="2.5" fill="#5ad1ff"/>
+      <circle cx="48" cy="36" r="2.5" fill="#5ad1ff"/>
+    </svg>`,
+    krampus: `<svg viewBox="0 0 64 64">
+      <path d="M14 26L4 6l16 10zM50 26l10-20-16 10z" fill="#3a0f24"/>
+      <ellipse cx="32" cy="36" rx="20" ry="22" fill="#7a1f3d" stroke="#3a0f24" stroke-width="2"/>
+      <path d="M18 30l10 3-10 4zM46 30l-10 3 10 4z" fill="#ffc857"/>
+      <path d="M20 48q12-9 24 0" stroke="#ffc857" stroke-width="3" fill="none"/>
+      <path d="M26 50l2 6M32 51v6M38 50l-2 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    moon: `<svg viewBox="0 0 64 64">
+      <path d="M40 8a24 24 0 1 0 16 36A20 20 0 0 1 40 8z" fill="#cfd8ff" stroke="#5a6bb0" stroke-width="2"/>
+      <circle cx="50" cy="14" r="2.2" fill="#ffc857"/>
+      <circle cx="56" cy="27" r="1.6" fill="#ffc857"/>
+      <circle cx="44" cy="54" r="1.8" fill="#ffc857"/>
+    </svg>`,
+    arrowR: `<svg viewBox="0 0 64 64"><path d="M6 24h30V12l22 20-22 20V44H6z" fill="#ffc857" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    arrowL: `<svg viewBox="0 0 64 64"><path d="M58 24H28V12L6 32l22 20V44h30z" fill="#ffc857" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    blank: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="19" fill="none" stroke="#4a3d5c" stroke-width="3" stroke-dasharray="4 5"/></svg>`,
+    n1: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ffc857" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#8a5a00" stroke-width="2"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#5a1a2e">1</text></svg>`,
+    n2: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ffc857" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#8a5a00" stroke-width="2"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#5a1a2e">2</text></svg>`,
+    n3: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ffc857" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#8a5a00" stroke-width="2"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#5a1a2e">3</text></svg>`,
+    idle: `<svg viewBox="0 0 64 64"><text x="32" y="50" text-anchor="middle" font-size="54" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#ff2d55" stroke="#ffc857" stroke-width="2">7</text></svg>`
+  };
 
-        // Beim allerersten Laden der App das Setup sofort anzeigen
-        setupContainer.classList.remove('hidden');
-        backHeaderBox.style.justifyContent = 'flex-start';
-        backTitle.style.display = 'block';
-        backIcon.style.fontSize = '1.5rem';
+  // ---------- Konfiguration ----------
 
-        mainBtn.addEventListener('click', handleMainButtonClick);
-        backBtn.addEventListener('click', showLastCardAgain);
-        soundBtn.addEventListener('click', toggleSound);
+  const MIN_MINUTES = 1;
+  const MAX_MINUTES = 120;
+  const DEFAULT_MINUTES = 15;
+  const SPIN_SECONDS = 10;
+  const MIN_SPIN_MS = 2000;
+  const ANIM_MS = 90;
+  const REEL_STOP_DELAYS = [700, 1300, 1900]; // ms nach Stopp, Walze für Walze
+  const RESULT_LAND_DELAY = 2300;
+  const HISTORY_SIZE = 3;
+  const DEFAULT_TEXT = "Drücke Start, um das Schicksal herauszufordern.";
 
-        function getActiveDeck() {
-            const checkboxes = cardsSelectionBox.querySelectorAll('input[type="checkbox"]');
-            let active = [];
-            checkboxes.forEach((cb) => {
-                if (cb.checked) {
-                    active.push(allCards[cb.value]);
-                }
-            });
-            return active.length > 0 ? active : allCards;
+  // Jede Walze hat eigene Symbole.
+  //  weight:        Gewicht bei der Auslosung
+  //  usesDirection: true = Richtung und Anzahl werden gezogen,
+  //                 false = Walzen 2 und 3 zeigen eine Niete
+  //  auto:          Symbol wird nie ausgelost, sondern nur bei "Niete"-Fällen gezeigt
+  //  symbol:        Schlüssel in ICONS
+  const REELS = [
+    {
+      name: 'Aktion',
+      symbols: [
+        { id: 'tausch',  symbol: 'gift',   label: 'Tauschen',          weight: 3, usesDirection: true },
+        { id: 'alle',    symbol: 'cycle',  label: 'Alle tauschen',     weight: 3, usesDirection: true },
+        { id: 'frei',    symbol: 'crown',  label: 'Freie Auswahl',     weight: 2, usesDirection: false },
+        { id: 'krampus', symbol: 'krampus',label: 'Fluch des Krampus', weight: 1, usesDirection: false },
+        { id: 'stille',  symbol: 'moon',   label: 'Stille Nacht',      weight: 1, usesDirection: false }
+      ]
+    },
+    {
+      name: 'Richtung',
+      symbols: [
+        { id: 'links',  symbol: 'arrowL', label: 'Nach links' },
+        { id: 'rechts', symbol: 'arrowR', label: 'Nach rechts' },
+        { id: 'niete',  symbol: 'blank',  label: 'Niete', auto: true }
+      ]
+    },
+    {
+      name: 'Anzahl',
+      symbols: [
+        { id: '1',     symbol: 'n1', label: '1x', value: 1 },
+        { id: '2',     symbol: 'n2', label: '2x', value: 2 },
+        { id: '3',     symbol: 'n3', label: '3x', value: 3 },
+        { id: 'niete', symbol: 'blank', label: 'Niete', auto: true }
+      ]
+    }
+  ];
+
+  const SEAT_NAME = { 1: 'direkten', 2: 'übernächsten (2.)', 3: 'über-übernächsten (3.)' };
+
+  // ---------- Zustand ----------
+
+  // Zustände: READY, SPINNING, STOPPING, RESULT, EXPIRED, SHOWING_LAST
+  let state = 'READY';
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  // enabled[reelIndex][symbolIndex] – auto-Symbole werden nicht gesteuert
+  let enabled = REELS.map(r => r.symbols.map(() => true));
+
+  let spinning = [false, false, false];
+  let spinAnimInterval = null;
+  let spinTickInterval = null;
+  let spinStart = 0;
+  let finalCombo = null;
+  let lastResult = null;
+  let recentKeys = [];
+  const timers = new Set();
+
+  // Spielzeit (endzeitpunktbasiert, damit sie im Hintergrund korrekt läuft)
+  let timerInterval = null;
+  let endTime = 0;
+  let timeLeftInSeconds = 0;
+  let timeExpired = false;
+  let gameStartedOnce = false;
+  let savedMinutes = DEFAULT_MINUTES;
+
+  // ---------- Elemente ----------
+
+  const mainBtn = document.getElementById('mainBtn');
+  const backBtn = document.getElementById('backBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsOverlay = document.getElementById('settingsOverlay');
+  const settingsDone = document.getElementById('settingsDone');
+  const chipGroups = document.getElementById('chipGroups');
+  const timerMinutesInput = document.getElementById('timerMinutes');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const spinTimerEl = document.getElementById('spinTimerDisplay');
+  const resultBox = document.getElementById('resultBox');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultDesc = document.getElementById('resultDesc');
+  const leverEl = document.getElementById('lever');
+  const reelWindowEls = [0, 1, 2].map(i => document.getElementById('reelWindow' + i));
+  const reelSymbolEls = reelWindowEls.map(w => w.querySelector('.reel-symbol'));
+  const reelTextEls = reelWindowEls.map(w => w.parentElement.querySelector('.reel-text'));
+
+  // ---------- Hilfsfunktionen ----------
+
+  function later(fn, ms) {
+    const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+    timers.add(id);
+    return id;
+  }
+
+  function clearLater() {
+    timers.forEach(id => clearTimeout(id));
+    timers.clear();
+  }
+
+  // Für die Anzeige beim Drehen: aktivierte Symbole plus Nieten
+  function displaySymbols(reelIndex) {
+    return REELS[reelIndex].symbols.filter((s, i) => s.auto || enabled[reelIndex][i]);
+  }
+
+  // Für die Auslosung: nur aktivierte, nicht-auto Symbole
+  function pickableSymbols(reelIndex) {
+    return REELS[reelIndex].symbols.filter((s, i) => !s.auto && enabled[reelIndex][i]);
+  }
+
+  function randomDisplaySymbol(reelIndex) {
+    const list = displaySymbols(reelIndex);
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function autoSymbol(reelIndex) {
+    return REELS[reelIndex].symbols.find(s => s.auto);
+  }
+
+  function pickWeighted(items) {
+    const total = items.reduce((sum, it) => sum + (it.weight || 1), 0);
+    let r = Math.random() * total;
+    for (const it of items) {
+      r -= it.weight || 1;
+      if (r < 0) return it;
+    }
+    return items[items.length - 1];
+  }
+
+  function comboKey(combo) {
+    return combo.map(s => s.id).join('|');
+  }
+
+  // Erst die Aktion ziehen. Richtung und Anzahl nur, wenn die Aktion sie nutzt,
+  // sonst zeigen die Walzen 2 und 3 eine Niete.
+  function drawCombination() {
+    const aktion = pickWeighted(pickableSymbols(0));
+    if (aktion.usesDirection) {
+      return [aktion, pickWeighted(pickableSymbols(1)), pickWeighted(pickableSymbols(2))];
+    }
+    return [aktion, autoSymbol(1), autoSymbol(2)];
+  }
+
+  function pickCombination() {
+    let combo = null;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      combo = drawCombination();
+      if (!recentKeys.includes(comboKey(combo))) break;
+    }
+    recentKeys.push(comboKey(combo));
+    if (recentKeys.length > HISTORY_SIZE) recentKeys.shift();
+    return combo;
+  }
+
+  function readMinutesFromInput() {
+    const parsed = parseInt(timerMinutesInput.value, 10);
+    const minutes = Number.isNaN(parsed) ? DEFAULT_MINUTES : parsed;
+    const clamped = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, minutes));
+    timerMinutesInput.value = clamped;
+    return clamped;
+  }
+
+  function hasAllReelsEnabled() {
+    return [0, 1, 2].every(r => pickableSymbols(r).length > 0);
+  }
+
+  // ---------- Ergebnislogik ----------
+
+  // Aktion bestimmt die Grundregel. Richtung und Anzahl wirken nur bei
+  // "Tauschen" (Abstand bzw. Nachbar) und "Alle tauschen" (Anzahl Weitergaben).
+  function describeResult(combo) {
+    const [aktion, richtung, anzahl] = combo;
+    const seite = richtung.id === 'links' ? 'linken' : 'rechten';
+
+    switch (aktion.id) {
+      case 'stille':
+        return {
+          title: '🤫 Stille Nacht',
+          desc: 'Niemand darf tauschen. Alle atmen erleichtert auf.',
+          danger: false
+        };
+      case 'krampus':
+        return {
+          title: '😈 Fluch des Krampus',
+          desc: 'Tausche dein Geschenk mit der Person, die dir am unheimlichsten erscheint!',
+          danger: true
+        };
+      case 'frei':
+        return {
+          title: '👑 Freie Auswahl',
+          desc: 'Such dir ein beliebiges Opfer am Tisch aus und tausche.',
+          danger: false
+        };
+      case 'tausch':
+        return {
+          title: `🎁 Tausch ${anzahl.label} ${richtung.label.toLowerCase()}`,
+          desc: `Tausche mit dem ${SEAT_NAME[anzahl.value]} ${seite} Nachbarn.`,
+          danger: false
+        };
+      case 'alle':
+        return {
+          title: `🔄 Alle tauschen ${anzahl.label} ${richtung.label.toLowerCase()}`,
+          desc: `Alle geben ihr Geschenk ${anzahl.value}x ${richtung.label.toLowerCase()} weiter.`,
+          danger: false
+        };
+      default:
+        return { title: aktion.label, desc: '', danger: false };
+    }
+  }
+
+  // ---------- Anzeige ----------
+
+  function setReelSymbol(i, sym, isSpinning) {
+    const el = reelSymbolEls[i];
+    el.innerHTML = ICONS[sym.symbol];
+    reelWindowEls[i].dataset.theme = sym.symbol;
+    el.classList.toggle('spinning', isSpinning);
+    if (!isSpinning) {
+      el.classList.remove('land');
+      void el.offsetWidth; // Animation neu starten
+      el.classList.add('land');
+    }
+    reelTextEls[i].innerText = isSpinning ? '' : sym.label;
+  }
+
+  function setWin(on) {
+    reelWindowEls.forEach(w => w.classList.toggle('win', on));
+  }
+
+  function showResult(title, desc, danger) {
+    resultTitle.innerText = title;
+    resultDesc.innerText = desc;
+    resultBox.classList.toggle('danger', !!danger);
+  }
+
+  function resetReelsToIdle() {
+    reelSymbolEls.forEach((el, i) => {
+      el.innerHTML = ICONS.idle;
+      reelWindowEls[i].dataset.theme = 'idle';
+      el.classList.remove('spinning', 'land');
+      reelTextEls[i].innerText = '';
+    });
+    setWin(false);
+  }
+
+  function setLever(pulled) {
+    leverEl.classList.toggle('pulled', pulled);
+  }
+
+  function setPrimaryButton(text, disabled) {
+    mainBtn.innerText = text;
+    mainBtn.disabled = disabled;
+  }
+
+  // ---------- Audio ----------
+
+  function initAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
+  function playTone(freq, type, duration, volume = 0.1) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  // Kurzes Rausch-Klacken für Walzen (Mechanik-Sound)
+  let noiseBuf = null;
+  function getNoiseBuffer() {
+    if (!noiseBuf && audioCtx) {
+      const len = Math.floor(audioCtx.sampleRate * 0.05);
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+    }
+    return noiseBuf;
+  }
+
+  function playClick(freq, volume) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      const src = audioCtx.createBufferSource();
+      src.buffer = getNoiseBuffer();
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = freq;
+      bp.Q.value = 1.2;
+      const g = audioCtx.createGain();
+      g.gain.value = volume;
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(audioCtx.destination);
+      src.start();
+    } catch (e) {}
+  }
+
+  function playExplosionSound() {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 1.5);
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.5);
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    soundBtn.innerText = soundEnabled ? '🔊' : '🔇';
+  }
+
+  // ---------- Spielzeit ----------
+
+  function startGlobalTimer(seconds) {
+    timeExpired = false;
+    endTime = Date.now() + seconds * 1000;
+    timerDisplay.classList.remove('hidden');
+    if (timerInterval) clearInterval(timerInterval);
+    updateGlobalTimer();
+    timerInterval = setInterval(updateGlobalTimer, 250);
+  }
+
+  function updateGlobalTimer() {
+    timeLeftInSeconds = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+    const m = Math.floor(timeLeftInSeconds / 60);
+    const s = timeLeftInSeconds % 60;
+    timerDisplay.innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (timeLeftInSeconds === 0 && !timeExpired) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      triggerTimeExpired();
+    }
+  }
+
+  function triggerTimeExpired() {
+    if (timeExpired) return;
+    timeExpired = true;
+    stopAllAnimation();
+    playExplosionSound();
+    state = 'EXPIRED';
+
+    setWin(false);
+    setLever(false);
+    showResult('💣 ZEIT ABGELAUFEN!', 'Das Wichteln ist nun leider vorbei!', true);
+    setPrimaryButton('Neues Spiel', false);
+    timerDisplay.classList.add('hidden');
+    backBtn.classList.toggle('hidden', !lastResult);
+  }
+
+  // ---------- Drehen & Stoppen ----------
+
+  function stopAllAnimation() {
+    clearLater();
+    if (spinAnimInterval) { clearInterval(spinAnimInterval); spinAnimInterval = null; }
+    if (spinTickInterval) { clearInterval(spinTickInterval); spinTickInterval = null; }
+    spinning = [false, false, false];
+    spinTimerEl.classList.add('hidden');
+  }
+
+  function animateReels() {
+    for (let i = 0; i < spinning.length; i++) {
+      if (spinning[i]) {
+        setReelSymbol(i, randomDisplaySymbol(i), true);
+        playClick(1400 + i * 250, 0.12); // Walze klackert beim Weiterspringen
+      }
+    }
+  }
+
+  function updateSpinTimer() {
+    if (state !== 'SPINNING') return;
+    const remaining = Math.max(0, Math.ceil((spinStart + SPIN_SECONDS * 1000 - Date.now()) / 1000));
+    spinTimerEl.innerText = `⏱️ ${remaining}s`;
+    if (remaining === 0) stopSpinning();
+  }
+
+  function startSpinning() {
+    stopAllAnimation();
+    state = 'SPINNING';
+    spinStart = Date.now();
+    backBtn.classList.add('hidden');
+    setWin(false);
+    setLever(true);
+    showResult('Die Walzen drehen...', 'Stopp drücken, bevor die Zeit abläuft.', false);
+
+    setPrimaryButton('Stopp!', true);
+    later(() => { if (state === 'SPINNING') mainBtn.disabled = false; }, MIN_SPIN_MS);
+
+    spinning = [true, true, true];
+    spinTimerEl.innerText = `⏱️ ${SPIN_SECONDS}s`;
+    spinTimerEl.classList.remove('hidden');
+    spinAnimInterval = setInterval(animateReels, ANIM_MS);
+    spinTickInterval = setInterval(updateSpinTimer, 250);
+    animateReels();
+  }
+
+  function stopSpinning() {
+    if (state !== 'SPINNING') return;
+
+    const elapsed = Date.now() - spinStart;
+    if (elapsed < MIN_SPIN_MS) {
+      later(stopSpinning, MIN_SPIN_MS - elapsed);
+      return;
+    }
+
+    if (spinTickInterval) { clearInterval(spinTickInterval); spinTickInterval = null; }
+    spinTimerEl.classList.add('hidden');
+
+    state = 'STOPPING';
+    setPrimaryButton('Mische...', true);
+
+    finalCombo = pickCombination();
+
+    REEL_STOP_DELAYS.forEach((delay, i) => {
+      later(() => landReel(i), delay);
+    });
+    later(finishSpin, RESULT_LAND_DELAY);
+  }
+
+  function landReel(i) {
+    spinning[i] = false;
+    setReelSymbol(i, finalCombo[i], false);
+    playTone(400 + i * 120, 'square', 0.1);
+    playClick(260 + i * 80, 0.45); // Einrasten: dumpfer Stopp-Klack
+  }
+
+  function finishSpin() {
+    if (spinAnimInterval) { clearInterval(spinAnimInterval); spinAnimInterval = null; }
+
+    const desc = describeResult(finalCombo);
+    lastResult = { combo: finalCombo, ...desc };
+
+    state = 'RESULT';
+    setLever(false);
+    setWin(true);
+    showResult(desc.title, desc.desc, desc.danger);
+    setPrimaryButton('Weiter', false);
+    backBtn.classList.add('hidden');
+    playTone(523.25, 'square', 0.15);
+    later(() => playTone(659.25, 'square', 0.2), 150);
+  }
+
+  // ---------- Navigation ----------
+
+  function resetToReady() {
+    stopAllAnimation();
+    clearLater();
+    state = 'READY';
+    setWin(false);
+    setLever(false);
+    showResult('Nächste Runde', 'Drücke Drehen, um die Walzen zu starten.', false);
+    setPrimaryButton('Drehen', false);
+    backBtn.classList.toggle('hidden', !lastResult);
+  }
+
+  function resetToNewGame() {
+    stopAllAnimation();
+    clearLater();
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+    gameStartedOnce = false;
+    timeExpired = false;
+    lastResult = null;
+    finalCombo = null;
+    recentKeys = [];
+
+    timerDisplay.classList.add('hidden');
+    settingsBtn.classList.remove('hidden');
+    resetReelsToIdle();
+    setLever(false);
+    showResult('Horror Wichteln', DEFAULT_TEXT, false);
+    setPrimaryButton('Start', false);
+    backBtn.classList.add('hidden');
+    state = 'READY';
+  }
+
+  function showLastResult() {
+    if (!lastResult) return;
+    stopAllAnimation();
+    state = 'SHOWING_LAST';
+    lastResult.combo.forEach((sym, i) => setReelSymbol(i, sym, false));
+    setWin(true);
+    showResult(lastResult.title, lastResult.desc, lastResult.danger);
+    setPrimaryButton(timeExpired ? 'Neues Spiel' : 'Weiter', false);
+    backBtn.classList.add('hidden');
+  }
+
+  function onMainClick() {
+    initAudio();
+
+    switch (state) {
+      case 'READY':
+        if (!gameStartedOnce) {
+          if (!hasAllReelsEnabled()) return;
+          savedMinutes = readMinutesFromInput();
+          startGlobalTimer(savedMinutes * 60);
+          gameStartedOnce = true;
+          settingsBtn.classList.add('hidden');
         }
+        startSpinning();
+        break;
 
-        function initAudio() {
-            try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-            } catch (e) {}
-        }
+      case 'SPINNING':
+        stopSpinning();
+        break;
 
-        function playBeep(freq, type, duration) {
-            if (!soundEnabled || !audioCtx) return;
-            try {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch(e) {}
-        }
+      case 'RESULT':
+      case 'SHOWING_LAST':
+        // Nach abgelaufener Zeit geht es nie zurück ins laufende Spiel
+        if (timeExpired) resetToNewGame();
+        else resetToReady();
+        break;
 
-        function playExplosionSound() {
-            if (!soundEnabled || !audioCtx) return;
-            try {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(100, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 1.5);
+      case 'EXPIRED':
+        resetToNewGame();
+        break;
+    }
+  }
 
-                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+  // ---------- Einstellungen ----------
 
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 1.5);
-            } catch(e) {}
-        }
+  function buildChipGroups() {
+    chipGroups.innerHTML = '';
+    REELS.forEach((reel, r) => {
+      const title = document.createElement('div');
+      title.className = 'group-title';
+      title.innerText = reel.name;
+      chipGroups.appendChild(title);
 
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            soundBtn.innerText = soundEnabled ? "🔊 Ton" : "🔇 Ton";
-        }
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      reel.symbols.forEach((sym, s) => {
+        if (sym.auto) return; // Nieten sind nicht konfigurierbar
+        const label = document.createElement('label');
+        label.className = 'chip';
+        label.innerHTML = `<input type="checkbox" data-reel="${r}" data-idx="${s}" ${enabled[r][s] ? 'checked' : ''}>` +
+                          `<span><i class="ico">${ICONS[sym.symbol]}</i>${sym.label}</span>`;
+        chips.appendChild(label);
+      });
+      chipGroups.appendChild(chips);
+    });
+  }
 
-        function clearAllSlotTimers() {
-            if (spinTimeout) { clearTimeout(spinTimeout); spinTimeout = null; }
-            if (stopTimeout) { clearTimeout(stopTimeout); stopTimeout = null; }
-            if (unlockTimeout) { clearTimeout(unlockTimeout); unlockTimeout = null; }
-            if (spinTimerInterval) { clearInterval(spinTimerInterval); spinTimerInterval = null; }
-            spinTimerDisplay.classList.add('hidden');
-        }
+  function openSettings() {
+    timerMinutesInput.value = savedMinutes;
+    settingsOverlay.classList.remove('hidden');
+  }
 
-        function handleMainButtonClick() {
-            initAudio();
-            if (state === 'READY') {
-                if (!gameStartedOnce) {
-                    savedMinutes = parseInt(timerMinutesInput.value) || 15;
-                    const checkboxes = cardsSelectionBox.querySelectorAll('input[type="checkbox"]');
-                    checkboxes.forEach((cb) => {
-                        savedCardStates[cb.value] = cb.checked;
-                    });
+  function closeSettings() {
+    readMinutesFromInput();
+    settingsOverlay.classList.add('hidden');
+  }
 
-                    timeLeftInSeconds = savedMinutes * 60;
-                    startGlobalTimer();
-                    gameStartedOnce = true;
-                    
-                    setupContainer.classList.add('hidden');
-                    backHeaderBox.style.justifyContent = 'center';
-                    backIcon.style.fontSize = '2.5rem';
-                    backTitle.style.display = 'block';
-                    backTitle.innerText = "BEREIT?";
-                }
-                startSpinning();
-            } else if (state === 'SPINNING') {
-                stopSpinning();
-            } else if (state === 'RESULT') {
-                resetToBack();
-            } else if (state === 'SHOWING_LAST') {
-                resetToBack();
-            } else if (state === 'EXPIRED') {
-                resetToNewGame();
-            }
-        }
+  chipGroups.addEventListener('change', (e) => {
+    const cb = e.target;
+    if (cb.type !== 'checkbox') return;
+    const r = Number(cb.dataset.reel);
+    const s = Number(cb.dataset.idx);
+    // Jede Walze braucht mindestens ein aktives (nicht-auto) Symbol
+    if (!cb.checked && pickableSymbols(r).length === 1) {
+      cb.checked = true;
+      return;
+    }
+    enabled[r][s] = cb.checked;
+  });
 
-        function startGlobalTimer() {
-            timerDisplay.classList.remove('hidden');
-            updateTimerDisplay();
-            
-            if (timerInterval) clearInterval(timerInterval);
-            
-            timerInterval = setInterval(() => {
-                if (timeLeftInSeconds > 0) {
-                    timeLeftInSeconds--;
-                    updateTimerDisplay();
-                    
-                    if (timeLeftInSeconds === 0) {
-                        clearInterval(timerInterval);
-                        timerInterval = null;
-                        triggerTimeExpired();
-                    }
-                }
-            }, 1000);
-        }
+  // ---------- Events & Start ----------
 
-        function updateTimerDisplay() {
-            const m = Math.floor(timeLeftInSeconds / 60);
-            const s = timeLeftInSeconds % 60;
-            timerDisplay.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-        }
+  mainBtn.addEventListener('click', onMainClick);
+  backBtn.addEventListener('click', showLastResult);
+  soundBtn.addEventListener('click', toggleSound);
+  settingsBtn.addEventListener('click', openSettings);
+  settingsDone.addEventListener('click', closeSettings);
+  settingsOverlay.addEventListener('click', (e) => {
+    if (e.target === settingsOverlay) closeSettings();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && timerInterval) updateGlobalTimer();
+  });
 
-        function triggerTimeExpired() {
-            clearAllSlotTimers();
-            playExplosionSound();
-            state = 'EXPIRED';
-            
-            cardBack.classList.add('hidden');
-            cardSymbol.innerText = "💣";
-            cardTitle.innerText = "ZEIT ABGELAUFEN!";
-            cardDesc.innerText = "Das Wichteln ist nun leider vorbei!";
-            
-            mainBtn.innerText = "Neues Spiel";
-            mainBtn.disabled = false;
-            timerDisplay.classList.add('hidden');
+  buildChipGroups();
+  resetToNewGame();
 
-            if (lastCard) {
-                backBtn.classList.remove('hidden');
-            } else {
-                backBtn.classList.add('hidden');
-            }
-        }
-
-        function startSpinning() {
-            clearAllSlotTimers();
-            state = 'SPINNING';
-            startTime = Date.now();
-            cardBack.classList.add('hidden');
-            backBtn.classList.add('hidden');
-            
-            mainBtn.innerText = "Stopp!";
-            mainBtn.disabled = true;
-            unlockTimeout = setTimeout(() => {
-                if (state === 'SPINNING') {
-                    mainBtn.disabled = false;
-                }
-            }, 2000);
-
-            spinTimeLeft = 10;
-            spinTimerDisplay.innerText = `⏱️ ${spinTimeLeft}s`;
-            spinTimerDisplay.classList.remove('hidden');
-
-            spinTimerInterval = setInterval(() => {
-                spinTimeLeft--;
-                if (spinTimeLeft > 0) {
-                    spinTimerDisplay.innerText = `⏱️ ${spinTimeLeft}s`;
-                } else {
-                    clearInterval(spinTimerInterval);
-                    spinTimerInterval = null;
-                    spinTimerDisplay.classList.add('hidden');
-                    if (state === 'SPINNING') {
-                        stopSpinning();
-                    }
-                }
-            }, 1000);
-
-            const activeDeck = getActiveDeck();
-            let speed = 70;
-            function rotateSlot() {
-                if (state !== 'SPINNING') return;
-                const randomCard = activeDeck[Math.floor(Math.random() * activeDeck.length)];
-                cardSymbol.innerText = randomCard.symbol;
-                cardTitle.innerText = randomCard.title;
-                cardDesc.innerText = randomCard.desc;
-                playBeep(300, 'triangle', 0.05);
-
-                spinTimeout = setTimeout(rotateSlot, speed);
-            }
-            rotateSlot();
-        }
-
-        function stopSpinning() {
-            if (state !== 'SPINNING') return;
-            const elapsed = Date.now() - startTime;
-            if (elapsed < 2000) {
-                stopTimeout = setTimeout(stopSpinning, 2000 - elapsed);
-                return;
-            }
-
-            if (spinTimerInterval) {
-                clearInterval(spinTimerInterval);
-                spinTimerInterval = null;
-            }
-            spinTimerDisplay.classList.add('hidden');
-
-            if (spinTimeout) { clearTimeout(spinTimeout); spinTimeout = null; }
-            if (unlockTimeout) { clearTimeout(unlockTimeout); unlockTimeout = null; }
-
-            state = 'STOPPING';
-            mainBtn.disabled = true;
-            mainBtn.innerText = "Mische...";
-
-            const activeDeck = getActiveDeck();
-            let delays = [120, 200, 320, 480];
-            let step = 0;
-
-            function slowDownStep() {
-                if (state !== 'STOPPING') return;
-                if (step < delays.length) {
-                    const randomCard = activeDeck[Math.floor(Math.random() * activeDeck.length)];
-                    cardSymbol.innerText = randomCard.symbol;
-                    cardTitle.innerText = randomCard.title;
-                    cardDesc.innerText = randomCard.desc;
-                    playBeep(200 + (step * 50), 'sine', 0.08);
-                    
-                    stopTimeout = setTimeout(slowDownStep, delays[step]);
-                    step++;
-                } else {
-                    let availableCards = activeDeck.filter(card => !recentCardsHistory.includes(card.title));
-                    if (availableCards.length === 0) {
-                        availableCards = activeDeck;
-                    }
-
-                    let finalCard = availableCards[Math.floor(Math.random() * availableCards.length)];
-
-                    currentCard = finalCard;
-                    lastCard = currentCard;
-
-                    recentCardsHistory.push(currentCard.title);
-                    if (recentCardsHistory.length > 3) {
-                        recentCardsHistory.shift();
-                    }
-
-                    cardSymbol.innerText = currentCard.symbol;
-                    cardTitle.innerText = currentCard.title;
-                    cardDesc.innerText = currentCard.desc;
-
-                    playBeep(523.25, 'square', 0.15);
-                    setTimeout(() => playBeep(659.25, 'square', 0.2), 150);
-
-                    state = 'RESULT';
-                    mainBtn.innerText = "Weiter";
-                    mainBtn.disabled = false;
-                    backBtn.classList.add('hidden');
-                }
-            }
-            slowDownStep();
-        }
-
-        function resetToBack() {
-            clearAllSlotTimers();
-            cardBack.classList.remove('hidden');
-            
-            backHeaderBox.style.justifyContent = 'center';
-            backIcon.style.fontSize = '2.5rem';
-            backTitle.style.display = 'block';
-            backTitle.innerText = "BEREIT?";
-            setupContainer.classList.add('hidden');
-
-            cardSymbol.innerText = "🎃";
-            cardTitle.innerText = "Horror Wichteln";
-            cardDesc.innerText = "Drücke Start, um das Schicksal herauszufordern.";
-            mainBtn.innerText = "Start";
-            mainBtn.disabled = false;
-            
-            if (lastCard) {
-                backBtn.classList.remove('hidden');
-            } else {
-                backBtn.classList.add('hidden');
-            }
-            
-            state = 'READY';
-        }
-
-        function resetToNewGame() {
-            clearAllSlotTimers();
-            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-            
-            gameStartedOnce = false;
-            lastCard = null;
-            currentCard = null;
-            recentCardsHistory = [];
-            
-            timerDisplay.classList.add('hidden');
-
-            setupContainer.classList.remove('hidden');
-            backHeaderBox.style.justifyContent = 'flex-start';
-            backTitle.style.display = 'block';
-            backTitle.innerText = "BEREIT?";
-            backIcon.style.fontSize = '1.5rem';
-
-            timerMinutesInput.value = savedMinutes;
-            const checkboxes = cardsSelectionBox.querySelectorAll('input[type="checkbox"]');
-            checkboxes.forEach((cb) => {
-                cb.checked = savedCardStates[cb.value];
-            });
-
-            cardBack.classList.remove('hidden');
-            cardSymbol.innerText = "🎃";
-            cardTitle.innerText = "Horror Wichteln";
-            cardDesc.innerText = "Drücke Start, um das Schicksal herauszufordern.";
-            
-            mainBtn.innerText = "Start";
-            mainBtn.disabled = false;
-            backBtn.classList.add('hidden');
-            
-            state = 'READY';
-        }
-
-        function showLastCardAgain() {
-            if (!lastCard) return;
-            const wasExpired = (state === 'EXPIRED');
-            
-            cardBack.classList.add('hidden');
-            cardSymbol.innerText = lastCard.symbol;
-            cardTitle.innerText = lastCard.title;
-            cardDesc.innerText = lastCard.desc + " (Letzte Karte)";
-            
-            mainBtn.innerText = wasExpired ? "Neues Spiel" : "Weiter";
-            mainBtn.disabled = false;
-            state = 'SHOWING_LAST';
-            backBtn.classList.add('hidden');
-        }
-
-        // Service Worker nur auf GitHub aktivieren, lokal (VS Code) automatisch deaktivieren
-        if ('serviceWorker' in navigator) {
-            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') {
-                navigator.serviceWorker.getRegistrations().then(registrations => {
-                    for (let registration of registrations) {
-                        registration.unregister();
-                    }
-                });
-            } else {
-                navigator.serviceWorker.register('sw.js').catch(() => {});
-            }
-        }
-    </script>
+  // Service Worker: auf GitHub aktivieren, lokal deaktivieren
+  if ('serviceWorker' in navigator) {
+    const isLocal = window.location.hostname === 'localhost'
+      || window.location.hostname === '127.0.0.1'
+      || window.location.protocol === 'file:';
+    if (isLocal) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+    } else {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+</script>
 </body>
 </html>
