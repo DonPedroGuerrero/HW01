@@ -33,7 +33,7 @@ body{
 }
 .hidden{display:none!important}
 
-/* ---------- Header / Schild ---------- */
+/* ---------- Header ---------- */
 header{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
@@ -56,7 +56,6 @@ header{
   backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
 }
 .pill:active{transform:scale(.95)}
-#timerDisplay{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--accent2);border-color:rgba(255,200,87,.6);cursor:default;text-shadow:0 0 8px rgba(255,200,87,.6)}
 
 /* ---------- Hauptbereich ---------- */
 main{
@@ -68,8 +67,7 @@ main{
 .machine{
   width:100%;max-width:400px;position:relative;
   padding:26px 22px 20px;border-radius:30px;
-  background:
-    linear-gradient(180deg,#3a2247 0%,#1a0c24 40%,#0f0617 100%);
+  background:linear-gradient(180deg,#3a2247 0%,#1a0c24 40%,#0f0617 100%);
   border:3px solid transparent;
   background-clip:padding-box;
   box-shadow:
@@ -91,15 +89,26 @@ main{
 @keyframes bulbs{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
 .machine > *{position:relative;z-index:1}
 
-/* Top-Schild im Gehäuse */
+/* Schild im Gehäuse */
 .marquee{
-  text-align:center;margin:-6px auto 16px;padding:8px 12px;border-radius:16px;
+  text-align:center;margin:-6px auto 12px;padding:8px 12px;border-radius:16px;
   background:linear-gradient(180deg,#5a1a2e,#2a0a18);
   border:2px solid var(--gold-lo);
   box-shadow:inset 0 0 14px rgba(255,45,85,.45),0 4px 14px rgba(0,0,0,.6);
   font-family:"Arial Black",Impact,sans-serif;font-size:.78rem;letter-spacing:3px;
   color:var(--gold-hi);text-shadow:0 0 8px rgba(255,200,87,.9),0 0 2px #fff;
 }
+
+/* Spielzeit im Automaten (LCD-Anzeige) */
+#timerDisplay{
+  width:max-content;margin:0 auto 14px;padding:6px 18px;border-radius:10px;
+  font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:1.3rem;letter-spacing:3px;
+  color:#ffd970;background:#0a0305;border:2px solid #3b2a14;
+  box-shadow:inset 0 0 12px rgba(255,120,0,.35),0 0 10px rgba(255,200,87,.25);
+  text-shadow:0 0 6px rgba(255,200,87,.9);
+}
+
+/* Spin-Timer (über den Walzen) */
 .spin-timer{
   position:absolute;top:-22px;left:50%;transform:translateX(-50%);z-index:3;
   background:var(--accent);color:#fff;font-weight:700;font-size:1.35rem;
@@ -120,8 +129,7 @@ main{
 .reel-label{font-size:.58rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--accent2);text-align:center;font-weight:700;text-shadow:0 0 6px rgba(255,200,87,.45)}
 .reel-window{
   height:118px;border-radius:12px;
-  background:
-    linear-gradient(180deg,#1d0f2a 0%,#0a0412 50%,#1d0f2a 100%);
+  background:linear-gradient(180deg,#1d0f2a 0%,#0a0412 50%,#1d0f2a 100%);
   border:2px solid #3b2a14;
   display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;
   box-shadow:inset 0 0 18px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.04);
@@ -139,17 +147,21 @@ main{
 }
 @keyframes winblink{0%{border-color:var(--accent2)}50%{border-color:#ff2d55}100%{border-color:var(--accent2)}}
 
+/* Kategorie-Plakette in der Walze */
+.badge{
+  position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:3;
+  font-family:"Arial Black",Impact,sans-serif;font-size:.5rem;letter-spacing:1.5px;
+  color:var(--gold-hi);background:rgba(10,4,18,.9);border:1px solid var(--gold-lo);
+  border-radius:999px;padding:2px 7px;white-space:nowrap;
+  text-shadow:0 0 4px rgba(255,200,87,.7);
+}
+.badge:empty{display:none}
+
 /* Hintergründe je Symbol (gesetzt über data-theme) */
 .reel-window[data-theme="idle"]{background:radial-gradient(circle at 50% 40%,#4a0a1c,#12040a 70%)}
-.reel-window[data-theme="gift"]{
-  background:
-    radial-gradient(circle at 50% 35%,#6a1028,#1d0510 72%);
-}
+.reel-window[data-theme="gift"]{background:radial-gradient(circle at 50% 35%,#6a1028,#1d0510 72%)}
 .reel-window[data-theme="gift"]::after{background:linear-gradient(rgba(10,4,18,0),#1d0510)}
-.reel-window[data-theme="cycle"]{
-  background:
-    radial-gradient(circle at 50% 45%,#0f5a44,#04191c 72%);
-}
+.reel-window[data-theme="cycle"]{background:radial-gradient(circle at 50% 45%,#0f5a44,#04191c 72%)}
 .reel-window[data-theme="crown"]{
   background:
     radial-gradient(circle at 50% 30%,#8a5e00,#2a1a02 62%),
@@ -170,7 +182,6 @@ main{
     repeating-linear-gradient(90deg,rgba(255,200,87,.07) 0 10px,transparent 10px 22px),
     linear-gradient(90deg,#0b3340,#06202a);
 }
-.reel-window[data-theme="blank"]{background:#0a0412}
 .reel-window[data-theme="n1"],.reel-window[data-theme="n2"],.reel-window[data-theme="n3"]{
   background:
     repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 5px),
@@ -186,7 +197,7 @@ main{
 .reel-window[data-theme="n3"] .reel-symbol svg{filter:drop-shadow(0 0 10px rgba(255,200,87,.8))}
 .reel-window[data-theme="cycle"] .reel-symbol svg{filter:drop-shadow(0 0 10px rgba(80,255,190,.6))}
 
-.reel-symbol{display:flex;align-items:center;justify-content:center;width:84px;height:84px;transition:filter .08s}
+.reel-symbol{display:flex;align-items:center;justify-content:center;width:76px;height:76px;margin-top:8px;transition:filter .08s}
 .reel-symbol svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .reel-symbol.spinning{filter:blur(2px)}
 .reel-symbol.land{animation:land .35s ease-out}
@@ -199,7 +210,7 @@ main{
 
 /* Hebel seitlich */
 .lever{
-  position:absolute;right:-22px;top:92px;width:22px;height:140px;z-index:0;
+  position:absolute;right:-22px;top:150px;width:22px;height:140px;z-index:0;
   transform-origin:50% 100%;cursor:default;
 }
 .lever-base{position:absolute;left:-6px;bottom:-10px;width:34px;height:20px;border-radius:6px;background:linear-gradient(#c0c0c0,#5a5a5a);border:1px solid #222;box-shadow:0 4px 8px rgba(0,0,0,.6)}
@@ -249,6 +260,7 @@ main{
   font-family:inherit;color:var(--text);font-weight:600;font-size:.9rem;letter-spacing:0;padding:13px;
 }
 .btn-ghost:active:not(:disabled){transform:scale(.97)}
+.btn-ghost:disabled{box-shadow:none}
 
 /* Einstellungen (Bottom Sheet) */
 .overlay{
@@ -290,7 +302,6 @@ main{
     <small>by Don Pedro Guerrero</small>
   </div>
   <div class="header-right">
-    <div id="timerDisplay" class="pill hidden">--:--</div>
     <button id="soundBtn" type="button" class="pill">🔊</button>
     <button id="settingsBtn" type="button" class="pill" aria-label="Einstellungen">⚙️</button>
   </div>
@@ -298,23 +309,21 @@ main{
 
 <main>
   <div class="machine">
-    <div id="spinTimerDisplay" class="spin-timer hidden">⏱️ 10s</div>
-    <div class="marquee">★ GESCHENKE · GEFAHR · GLÜCK ★</div>
+    <div id="spinTimerDisplay" class="spin-timer hidden">10s</div>
+    <div class="marquee">★ WICHTEL ★ BANDIT ★</div>
+    <div id="timerDisplay">--:--</div>
 
     <div class="reels">
       <div class="reel">
-        <div class="reel-label">Aktion</div>
-        <div class="reel-window" id="reelWindow0"><span class="reel-symbol"></span></div>
+        <div class="reel-window" id="reelWindow0"><span class="badge"></span><span class="reel-symbol"></span></div>
         <div class="reel-text"></div>
       </div>
       <div class="reel">
-        <div class="reel-label">Richtung</div>
-        <div class="reel-window" id="reelWindow1"><span class="reel-symbol"></span></div>
+        <div class="reel-window" id="reelWindow1"><span class="badge"></span><span class="reel-symbol"></span></div>
         <div class="reel-text"></div>
       </div>
       <div class="reel">
-        <div class="reel-label">Anzahl</div>
-        <div class="reel-window" id="reelWindow2"><span class="reel-symbol"></span></div>
+        <div class="reel-window" id="reelWindow2"><span class="badge"></span><span class="reel-symbol"></span></div>
         <div class="reel-text"></div>
       </div>
     </div>
@@ -333,7 +342,7 @@ main{
 
 <div class="controls">
   <button id="mainBtn" type="button" class="btn">Start</button>
-  <button id="backBtn" type="button" class="btn btn-ghost hidden">Letztes Ergebnis anzeigen</button>
+  <button id="backBtn" type="button" class="btn btn-ghost" disabled>Letztes Ergebnis anzeigen</button>
 </div>
 
 <!-- Einstellungen -->
@@ -389,7 +398,6 @@ main{
     </svg>`,
     arrowR: `<svg viewBox="0 0 64 64"><path d="M6 24h30V12l22 20-22 20V44H6z" fill="#ffc857" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/></svg>`,
     arrowL: `<svg viewBox="0 0 64 64"><path d="M58 24H28V12L6 32l22 20V44h30z" fill="#ffc857" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/></svg>`,
-    blank: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="19" fill="none" stroke="#4a3d5c" stroke-width="3" stroke-dasharray="4 5"/></svg>`,
     n1: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ffc857" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#8a5a00" stroke-width="2"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#5a1a2e">1</text></svg>`,
     n2: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ffc857" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#8a5a00" stroke-width="2"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#5a1a2e">2</text></svg>`,
     n3: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ffc857" stroke="#8a5a00" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#8a5a00" stroke-width="2"/><text x="32" y="44" text-anchor="middle" font-size="32" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#5a1a2e">3</text></svg>`,
@@ -409,41 +417,42 @@ main{
   const HISTORY_SIZE = 3;
   const DEFAULT_TEXT = "Drücke Start, um das Schicksal herauszufordern.";
 
-  // Jede Walze hat eigene Symbole.
-  //  weight:        Gewicht bei der Auslosung
+  // Kategorien. Jede Walze zeigt bei jedem Dreh zufällig eine dieser Kategorien.
   //  usesDirection: true = Richtung und Anzahl werden gezogen,
-  //                 false = Walzen 2 und 3 zeigen eine Niete
-  //  auto:          Symbol wird nie ausgelost, sondern nur bei "Niete"-Fällen gezeigt
+  //                 false = alle drei Walzen zeigen dasselbe Aktion-Symbol
   //  symbol:        Schlüssel in ICONS
+  const CAT_NAMES = ['AKTION', 'RICHTUNG', 'ANZAHL'];
+
   const REELS = [
     {
       name: 'Aktion',
       symbols: [
-        { id: 'tausch',  symbol: 'gift',   label: 'Tauschen',          weight: 3, usesDirection: true },
-        { id: 'alle',    symbol: 'cycle',  label: 'Alle tauschen',     weight: 3, usesDirection: true },
-        { id: 'frei',    symbol: 'crown',  label: 'Freie Auswahl',     weight: 2, usesDirection: false },
-        { id: 'krampus', symbol: 'krampus',label: 'Fluch des Krampus', weight: 1, usesDirection: false },
-        { id: 'stille',  symbol: 'moon',   label: 'Stille Nacht',      weight: 1, usesDirection: false }
+        { id: 'tausch',  symbol: 'gift',    label: 'Tauschen',          weight: 3, usesDirection: true },
+        { id: 'alle',    symbol: 'cycle',   label: 'Alle tauschen',     weight: 3, usesDirection: true },
+        { id: 'frei',    symbol: 'crown',   label: 'Freie Auswahl',     weight: 2, usesDirection: false },
+        { id: 'krampus', symbol: 'krampus', label: 'Fluch des Krampus', weight: 1, usesDirection: false },
+        { id: 'stille',  symbol: 'moon',    label: 'Stille Nacht',      weight: 1, usesDirection: false }
       ]
     },
     {
       name: 'Richtung',
       symbols: [
         { id: 'links',  symbol: 'arrowL', label: 'Nach links' },
-        { id: 'rechts', symbol: 'arrowR', label: 'Nach rechts' },
-        { id: 'niete',  symbol: 'blank',  label: 'Niete', auto: true }
+        { id: 'rechts', symbol: 'arrowR', label: 'Nach rechts' }
       ]
     },
     {
       name: 'Anzahl',
       symbols: [
-        { id: '1',     symbol: 'n1', label: '1x', value: 1 },
-        { id: '2',     symbol: 'n2', label: '2x', value: 2 },
-        { id: '3',     symbol: 'n3', label: '3x', value: 3 },
-        { id: 'niete', symbol: 'blank', label: 'Niete', auto: true }
+        { id: '1', symbol: 'n1', label: '1x', value: 1 },
+        { id: '2', symbol: 'n2', label: '2x', value: 2 },
+        { id: '3', symbol: 'n3', label: '3x', value: 3 }
       ]
     }
   ];
+
+  // Jedes Symbol kennt seine Kategorie (0 = Aktion, 1 = Richtung, 2 = Anzahl)
+  REELS.forEach((reel, c) => reel.symbols.forEach(s => { s.cat = c; }));
 
   const SEAT_NAME = { 1: 'direkten', 2: 'übernächsten (2.)', 3: 'über-übernächsten (3.)' };
 
@@ -454,14 +463,15 @@ main{
   let soundEnabled = true;
   let audioCtx = null;
 
-  // enabled[reelIndex][symbolIndex] – auto-Symbole werden nicht gesteuert
+  // enabled[categoryIndex][symbolIndex]
   let enabled = REELS.map(r => r.symbols.map(() => true));
 
   let spinning = [false, false, false];
   let spinAnimInterval = null;
   let spinTickInterval = null;
   let spinStart = 0;
-  let finalCombo = null;
+  let finalCombo = null;   // logische Kombination: [Aktion, Richtung, Anzahl]
+  let finalReels = null;   // was auf Walze 1 bis 3 liegt
   let lastResult = null;
   let recentKeys = [];
   const timers = new Set();
@@ -492,6 +502,7 @@ main{
   const leverEl = document.getElementById('lever');
   const reelWindowEls = [0, 1, 2].map(i => document.getElementById('reelWindow' + i));
   const reelSymbolEls = reelWindowEls.map(w => w.querySelector('.reel-symbol'));
+  const reelBadgeEls = reelWindowEls.map(w => w.querySelector('.badge'));
   const reelTextEls = reelWindowEls.map(w => w.parentElement.querySelector('.reel-text'));
 
   // ---------- Hilfsfunktionen ----------
@@ -507,23 +518,19 @@ main{
     timers.clear();
   }
 
-  // Für die Anzeige beim Drehen: aktivierte Symbole plus Nieten
-  function displaySymbols(reelIndex) {
-    return REELS[reelIndex].symbols.filter((s, i) => s.auto || enabled[reelIndex][i]);
+  // Aktivierte Symbole einer Kategorie
+  function enabledSymbols(c) {
+    return REELS[c].symbols.filter((s, i) => enabled[c][i]);
   }
 
-  // Für die Auslosung: nur aktivierte, nicht-auto Symbole
-  function pickableSymbols(reelIndex) {
-    return REELS[reelIndex].symbols.filter((s, i) => !s.auto && enabled[reelIndex][i]);
+  // Alle aktivierten Symbole aller Kategorien (für das Drehen)
+  function spinPool() {
+    return [0, 1, 2].flatMap(c => enabledSymbols(c));
   }
 
-  function randomDisplaySymbol(reelIndex) {
-    const list = displaySymbols(reelIndex);
-    return list[Math.floor(Math.random() * list.length)];
-  }
-
-  function autoSymbol(reelIndex) {
-    return REELS[reelIndex].symbols.find(s => s.auto);
+  function randomPoolSymbol() {
+    const pool = spinPool();
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   function pickWeighted(items) {
@@ -540,14 +547,14 @@ main{
     return combo.map(s => s.id).join('|');
   }
 
-  // Erst die Aktion ziehen. Richtung und Anzahl nur, wenn die Aktion sie nutzt,
-  // sonst zeigen die Walzen 2 und 3 eine Niete.
+  // Erst die Aktion ziehen. Richtung und Anzahl nur, wenn die Aktion sie nutzt.
+  // Bei Stille Nacht, Krampus und Freier Auswahl bleibt alles beim Aktion-Symbol.
   function drawCombination() {
-    const aktion = pickWeighted(pickableSymbols(0));
+    const aktion = pickWeighted(enabledSymbols(0));
     if (aktion.usesDirection) {
-      return [aktion, pickWeighted(pickableSymbols(1)), pickWeighted(pickableSymbols(2))];
+      return [aktion, pickWeighted(enabledSymbols(1)), pickWeighted(enabledSymbols(2))];
     }
-    return [aktion, autoSymbol(1), autoSymbol(2)];
+    return [aktion, aktion, aktion];
   }
 
   function pickCombination() {
@@ -561,6 +568,17 @@ main{
     return combo;
   }
 
+  // Zufällige Zuordnung: welche Kategorie auf welcher Walze liegt.
+  // Ergebnis z. B. [2, 0, 1] = Walze 1 zeigt Anzahl, Walze 2 Aktion, Walze 3 Richtung.
+  function shuffleLayout() {
+    const a = [0, 1, 2];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function readMinutesFromInput() {
     const parsed = parseInt(timerMinutesInput.value, 10);
     const minutes = Number.isNaN(parsed) ? DEFAULT_MINUTES : parsed;
@@ -570,7 +588,12 @@ main{
   }
 
   function hasAllReelsEnabled() {
-    return [0, 1, 2].every(r => pickableSymbols(r).length > 0);
+    return [0, 1, 2].every(c => enabledSymbols(c).length > 0);
+  }
+
+  // Button bleibt immer sichtbar, ist aber nur im Ruhezustand mit Ergebnis aktiv
+  function updateBackBtn() {
+    backBtn.disabled = !(lastResult && (state === 'READY' || state === 'EXPIRED'));
   }
 
   // ---------- Ergebnislogik ----------
@@ -623,6 +646,7 @@ main{
     const el = reelSymbolEls[i];
     el.innerHTML = ICONS[sym.symbol];
     reelWindowEls[i].dataset.theme = sym.symbol;
+    reelBadgeEls[i].innerText = CAT_NAMES[sym.cat];
     el.classList.toggle('spinning', isSpinning);
     if (!isSpinning) {
       el.classList.remove('land');
@@ -646,6 +670,7 @@ main{
     reelSymbolEls.forEach((el, i) => {
       el.innerHTML = ICONS.idle;
       reelWindowEls[i].dataset.theme = 'idle';
+      reelBadgeEls[i].innerText = '';
       el.classList.remove('spinning', 'land');
       reelTextEls[i].innerText = '';
     });
@@ -686,35 +711,57 @@ main{
     } catch (e) {}
   }
 
-  // Kurzes Rausch-Klacken für Walzen (Mechanik-Sound)
+  // Rauschpuls (für Klack-Geräusche). Der Puls wird einmal erzeugt und wiederverwendet.
   let noiseBuf = null;
   function getNoiseBuffer() {
     if (!noiseBuf && audioCtx) {
-      const len = Math.floor(audioCtx.sampleRate * 0.05);
+      const len = Math.floor(audioCtx.sampleRate * 0.03);
       noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) {
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
       }
     }
     return noiseBuf;
   }
 
+  // Metallisches Klacken beim Weiterspringen einer Walze
   function playClick(freq, volume) {
     if (!soundEnabled || !audioCtx) return;
     try {
+      const now = audioCtx.currentTime;
       const src = audioCtx.createBufferSource();
       src.buffer = getNoiseBuffer();
       const bp = audioCtx.createBiquadFilter();
       bp.type = 'bandpass';
       bp.frequency.value = freq;
-      bp.Q.value = 1.2;
+      bp.Q.value = 2.5;
       const g = audioCtx.createGain();
-      g.gain.value = volume;
+      g.gain.setValueAtTime(volume, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
       src.connect(bp);
       bp.connect(g);
       g.connect(audioCtx.destination);
-      src.start();
+      src.start(now);
+    } catch (e) {}
+  }
+
+  // Dumpfer Stopp-Klack, wenn eine Walze einrastet
+  function playThunk(volume) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(volume, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
     } catch (e) {}
   }
 
@@ -745,7 +792,6 @@ main{
   function startGlobalTimer(seconds) {
     timeExpired = false;
     endTime = Date.now() + seconds * 1000;
-    timerDisplay.classList.remove('hidden');
     if (timerInterval) clearInterval(timerInterval);
     updateGlobalTimer();
     timerInterval = setInterval(updateGlobalTimer, 250);
@@ -774,8 +820,7 @@ main{
     setLever(false);
     showResult('💣 ZEIT ABGELAUFEN!', 'Das Wichteln ist nun leider vorbei!', true);
     setPrimaryButton('Neues Spiel', false);
-    timerDisplay.classList.add('hidden');
-    backBtn.classList.toggle('hidden', !lastResult);
+    updateBackBtn();
   }
 
   // ---------- Drehen & Stoppen ----------
@@ -791,8 +836,8 @@ main{
   function animateReels() {
     for (let i = 0; i < spinning.length; i++) {
       if (spinning[i]) {
-        setReelSymbol(i, randomDisplaySymbol(i), true);
-        playClick(1400 + i * 250, 0.12); // Walze klackert beim Weiterspringen
+        setReelSymbol(i, randomPoolSymbol(), true);
+        playClick(2000 + i * 400, 0.08); // Walze klackert beim Weiterspringen
       }
     }
   }
@@ -800,7 +845,7 @@ main{
   function updateSpinTimer() {
     if (state !== 'SPINNING') return;
     const remaining = Math.max(0, Math.ceil((spinStart + SPIN_SECONDS * 1000 - Date.now()) / 1000));
-    spinTimerEl.innerText = `⏱️ ${remaining}s`;
+    spinTimerEl.innerText = `${remaining}s`;
     if (remaining === 0) stopSpinning();
   }
 
@@ -808,7 +853,7 @@ main{
     stopAllAnimation();
     state = 'SPINNING';
     spinStart = Date.now();
-    backBtn.classList.add('hidden');
+    updateBackBtn();
     setWin(false);
     setLever(true);
     showResult('Die Walzen drehen...', 'Stopp drücken, bevor die Zeit abläuft.', false);
@@ -817,7 +862,7 @@ main{
     later(() => { if (state === 'SPINNING') mainBtn.disabled = false; }, MIN_SPIN_MS);
 
     spinning = [true, true, true];
-    spinTimerEl.innerText = `⏱️ ${SPIN_SECONDS}s`;
+    spinTimerEl.innerText = `${SPIN_SECONDS}s`;
     spinTimerEl.classList.remove('hidden');
     spinAnimInterval = setInterval(animateReels, ANIM_MS);
     spinTickInterval = setInterval(updateSpinTimer, 250);
@@ -840,6 +885,8 @@ main{
     setPrimaryButton('Mische...', true);
 
     finalCombo = pickCombination();
+    const layout = shuffleLayout();
+    finalReels = layout.map(c => finalCombo[c]); // Walze i zeigt Kategorie layout[i]
 
     REEL_STOP_DELAYS.forEach((delay, i) => {
       later(() => landReel(i), delay);
@@ -849,23 +896,23 @@ main{
 
   function landReel(i) {
     spinning[i] = false;
-    setReelSymbol(i, finalCombo[i], false);
-    playTone(400 + i * 120, 'square', 0.1);
-    playClick(260 + i * 80, 0.45); // Einrasten: dumpfer Stopp-Klack
+    setReelSymbol(i, finalReels[i], false);
+    playThunk(0.35);
+    playClick(1800 + i * 200, 0.3); // Einrasten: metallischer Klack
   }
 
   function finishSpin() {
     if (spinAnimInterval) { clearInterval(spinAnimInterval); spinAnimInterval = null; }
 
     const desc = describeResult(finalCombo);
-    lastResult = { combo: finalCombo, ...desc };
+    lastResult = { combo: finalCombo, reels: finalReels, ...desc };
 
     state = 'RESULT';
+    updateBackBtn();
     setLever(false);
     setWin(true);
     showResult(desc.title, desc.desc, desc.danger);
     setPrimaryButton('Weiter', false);
-    backBtn.classList.add('hidden');
     playTone(523.25, 'square', 0.15);
     later(() => playTone(659.25, 'square', 0.2), 150);
   }
@@ -876,11 +923,11 @@ main{
     stopAllAnimation();
     clearLater();
     state = 'READY';
+    updateBackBtn();
     setWin(false);
     setLever(false);
     showResult('Nächste Runde', 'Drücke Drehen, um die Walzen zu starten.', false);
     setPrimaryButton('Drehen', false);
-    backBtn.classList.toggle('hidden', !lastResult);
   }
 
   function resetToNewGame() {
@@ -892,27 +939,28 @@ main{
     timeExpired = false;
     lastResult = null;
     finalCombo = null;
+    finalReels = null;
     recentKeys = [];
 
-    timerDisplay.classList.add('hidden');
+    timerDisplay.innerText = '--:--';
     settingsBtn.classList.remove('hidden');
     resetReelsToIdle();
     setLever(false);
     showResult('Horror Wichteln', DEFAULT_TEXT, false);
     setPrimaryButton('Start', false);
-    backBtn.classList.add('hidden');
     state = 'READY';
+    updateBackBtn();
   }
 
   function showLastResult() {
     if (!lastResult) return;
     stopAllAnimation();
     state = 'SHOWING_LAST';
-    lastResult.combo.forEach((sym, i) => setReelSymbol(i, sym, false));
+    updateBackBtn();
+    lastResult.reels.forEach((sym, i) => setReelSymbol(i, sym, false));
     setWin(true);
     showResult(lastResult.title, lastResult.desc, lastResult.danger);
     setPrimaryButton(timeExpired ? 'Neues Spiel' : 'Weiter', false);
-    backBtn.classList.add('hidden');
   }
 
   function onMainClick() {
@@ -960,7 +1008,6 @@ main{
       const chips = document.createElement('div');
       chips.className = 'chips';
       reel.symbols.forEach((sym, s) => {
-        if (sym.auto) return; // Nieten sind nicht konfigurierbar
         const label = document.createElement('label');
         label.className = 'chip';
         label.innerHTML = `<input type="checkbox" data-reel="${r}" data-idx="${s}" ${enabled[r][s] ? 'checked' : ''}>` +
@@ -986,8 +1033,8 @@ main{
     if (cb.type !== 'checkbox') return;
     const r = Number(cb.dataset.reel);
     const s = Number(cb.dataset.idx);
-    // Jede Walze braucht mindestens ein aktives (nicht-auto) Symbol
-    if (!cb.checked && pickableSymbols(r).length === 1) {
+    // Jede Kategorie braucht mindestens ein aktives Symbol
+    if (!cb.checked && enabledSymbols(r).length === 1) {
       cb.checked = true;
       return;
     }
